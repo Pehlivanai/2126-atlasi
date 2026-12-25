@@ -1282,13 +1282,3 @@ ${Object.keys(g).map(y => `<h3 class="grup"><b>${y}</b>${olay(+y).ad}</h3><ul cl
   requestAnimationFrame(kare)
   window.ATLAS = { ciz, ac: secim, kapat, yila: yilYap, bul: (x, y, d) => bul(x, y, undefined, true, d), yer: k => { const q = sekil(M.uyeAt(k, yil)); return [q.x * z + ox, q.y * z + oy] }, durum: () => ({ yil, sec, katman, z, taban, acilis, oynuyor }) }
 })()
-
-;
-// Ziyaret sayımı: Vercel Web Analytics (ücretsiz). Yalnız canlı sitede çalışır.
-;(() => {
-  if (location.hostname !== '2126-atlasi.vercel.app') return
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments) }
-  let sayildi = false // ülkeye dokunmak adresi değiştirir; bir açılış bir kez sayılsın
-  window.va('beforeSend', e => { if (e.type !== 'pageview') return e; if (sayildi) return null; sayildi = true; return { ...e, url: e.url.split('#')[0] } })
-  const s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.append(s)
-})()
