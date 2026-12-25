@@ -1162,9 +1162,12 @@ ${Object.keys(g).map(y => `<h3 class="grup"><b>${y}</b>${olay(+y).ad}</h3><ul cl
     P.innerHTML = sec ? olaySatir() + devletP(sec) : gorunum === 'biten' ? olaySatir() + bitenP() : katman === 'kader' ? dunyaP() : katmanP()
     if (basa) P.scrollTop = 0; if (odak) P.querySelector('h2')?.focus({ preventScroll: true })
   }
+  // Tıklama sayımı: jsDelivr dosya isteklerini sayar; kişisel bilgi gitmez, Vercel'e istek gitmez, yalnız canlıda çalışır
+  function say(ad) { try { const s = location.hostname === '2126-atlasi.vercel.app' && document.querySelector('script[src^="https://cdn.jsdelivr.net/"]'); if (s) fetch(s.src.replace(/[^/]+$/, 'say/' + ad + '.txt'), { mode: 'no-cors', keepalive: true, credentials: 'omit' }).catch(() => {}) } catch {} }
   P.addEventListener('click', e => {
+    if (e.target.closest('a.paylas')) say('paylas')
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset
-    if (s.story) storyAc(s.story, b)
+    if (s.story) { say('story'); storyAc(s.story, b) }
     else if (s.d) { if (s.son !== undefined) yilYap(SON); else if (s.ya) yilYap(+s.ya); secim(s.d, true) }
     else if (s.olay !== undefined) { gorunum = 'dunya'; if (sec) kapat(); else panel(true, true); olayaKay(olay(yil)) }
     else if (s.g) { gorunum = s.g; neden = null; if (sec) kapat(); else panel(true, true) }
@@ -1217,7 +1220,7 @@ ${Object.keys(g).map(y => `<h3 class="grup"><b>${y}</b>${olay(+y).ad}</h3><ul cl
     stKutu.innerHTML = `<img src="${url}" alt="${kacis(ad)}, 2126"><p>${olur ? L('Paylaş’a bas, Instagram’ı seç.', 'Tap Share, then pick Instagram.') : YENI ? L('Görseli indir, story olarak paylaş.', 'Download the image and post it as a story.') : L('Görsele basılı tutup kaydet ya da ekran görüntüsü al.', 'Press and hold to save the image, or take a screenshot.')}</p><div>${olur ? `<button data-p>${L('Paylaş', 'Share')}</button>` : YENI ? `<a href="${url}" download="2126-${k.toLowerCase()}.jpg">${L('İndir', 'Download')}</a>` : ''}<button data-k>${L('Kapat', 'Close')}</button></div>`
     for (const e of $('#sayfa').children) e.inert = true
     $('#sayfa').append(stKutu); stKutu.querySelector('button,a').focus({ preventScroll: true })
-    stKutu.addEventListener('click', e => { if (e.target.closest('[data-p]')) navigator.share({ files: [dosya] }).catch(() => {}); else if (e.target === stKutu || e.target.closest('[data-k]')) storyKapat() })
+    stKutu.addEventListener('click', e => { if (e.target.closest('[data-p]')) navigator.share({ files: [dosya] }).then(() => say('story-gonder')).catch(() => {}); else if (e.target === stKutu || e.target.closest('[data-k]')) storyKapat() })
   }
   // Üçüncü ülkede bir kez takip kutusu açılır; panelin altında durur, haritayı örtmez
   const tk = $('#takip'), bakilan = new Set(); let tkGoster = true; try { tkGoster = !localStorage.getItem('takip') } catch {}
