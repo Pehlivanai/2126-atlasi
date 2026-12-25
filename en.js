@@ -851,6 +851,7 @@ window.DIL = 'en'
   const R = { birlesti: '#2B4A80', yeni: '#DE7B3E', kuculdu: '#EDBB4E', degisti: '#8A5A83', deniz: '#1F8A83', ayni: KARA }
   const KAD = { birlesti: L('Birleşti, büyüdü', 'Merged, grew'), yeni: L('Yeni kuruldu', 'Newly founded'), kuculdu: L('Bir bölümü ayrıldı', 'A part broke away'), degisti: L('Yönetimi değişti', 'Changed its system'), deniz: L('Denize battı', 'Lost to the sea'), ayni: L('Aynı kaldı', 'Stayed the same') }
   const TR = { birlesme: [R.birlesti, L('Birleşme', 'Merger')], ayrilma: [R.yeni, L('Ayrılma', 'Separation')], tanima: [R.yeni, L('Tanınma', 'Recognition')], deniz: [R.deniz, L('Denize verilen toprak', 'Land lost to the sea')], donusum: [R.degisti, L('Yönetim değişikliği', 'Change of system')] }
+  const YENI = matchMedia('(hover:hover)').matches // bilgisayarda bağlantı yeni sekmede açılır
   const AL = ['dogmak', 'soz', 'su', 'yaz', 'mak'], EN = { dogmak: 100, soz: 10, su: 10, yaz: 200, mak: 100, hayat: 10, kiz: 10 }, ALT = ['hayat', 'soz', 'kiz', 'su', 'yaz', 'mak']
   const mobil = matchMedia('(max-width:820px) and (min-height:521px),(max-width:559px)'), serit = matchMedia('(max-width:1180px)'), azHareket = matchMedia('(prefers-reduced-motion:reduce)')
   const ikon = d => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`, OK_SAG = ikon('m7.500 4 6 6-6 6'), OK_SOL = ikon('M12.500 4 6.500 10l6 6'), OK_UZUN = ikon('M2 10h15M12 5l5 5-5 5')
@@ -1118,15 +1119,24 @@ ${Object.keys(g).map(y => `<h3 class="grup"><b>${y}</b>${olay(+y).ad}</h3><ul cl
     const mx = Math.max(...v) * 1.05 || 1, X = y => 3 + (y - BAS) / 100 * (g - 6), Q = n => h - 20 - n / mx * (h - 44), c = Math.min(yil, bit), dg = v[c - BAS], f = alan === 'n' ? nuf : gelir, uc = X(c) < 60 ? 'start' : X(c) > g - 60 ? 'end' : 'middle', cz = v.map((n, i) => X(BAS + i).toFixed(1) + ' ' + Q(n).toFixed(1)).join('L')
     return `<div class="grafik"><p>${ad}</p><svg viewBox="0 0 ${g} ${h}" role="img" aria-label="${ad}. 2026: ${f(v[0])}, ${c}: ${f(dg)}"><path d="M${cz}L${X(bit)} ${h - 20}L3 ${h - 20}Z" fill="#E4DCCB"/><path d="M${cz}" fill="none" stroke="#2B4A80" stroke-width="2.500"/><path d="M${X(c)} ${h - 20}V${Q(dg)}" stroke="#141A30" stroke-width="1.500"/><circle cx="${X(c)}" cy="${Q(dg)}" r="4.500" fill="#141A30"/><text x="${uc === 'middle' ? X(c) : uc === 'end' ? g - 2 : 3}" y="${Math.max(13, Q(dg) - 11)}" text-anchor="${uc}" fill="#141A30" font-weight="600">${f(dg)}</text><text x="3" y="${h - 4}" fill="#575B70">2026</text><text x="${X(bit)}" y="${h - 4}" text-anchor="end" fill="#575B70">${bit}</text></svg></div>`
   }
+  // X'te paylaş: hazır tweet, ülke notunun ilk cümleleri ve o ülkeyi açan bağlantı. Metin 280 sınırının altında kalır (bağlantı 23 sayılır)
+  function paylasim(k) {
+    const d = D[k], kap = document.createElement('i'); kap.innerHTML = (d.bit <= SON ? d.son : G.not[k]) || ''
+    const c = kap.textContent.trim().match(/.+?[.!?][”"]?(?=\s+[A-ZÇĞİÖŞÜ0-9“"]|$)/g) || []; let t = ''
+    for (const x of c) { if (t && (t + x).length > 150) break; t += x; if (t.length > 170) { t = t.slice(0, 165).replace(/\s+\S*$/, '') + '…'; break } }
+    return L(`Claude’un 2126 haritasında ${d.ad}`, `${d.ad} on Claude’s map of 2126`) + (t ? ':\n\n“' + t.trim() + '”' : '.') + L('\n\nSeninkine ne olmuş?', '\n\nWhat happened to yours?')
+  }
+  const paylas = (k, sinif) => `<a class="paylas ${sinif}" href="https://x.com/intent/post?text=${encodeURIComponent(paylasim(k))}&amp;url=${encodeURIComponent('https://2126-atlasi.vercel.app/' + L('', 'en') + '#' + SON + '/' + k)}&amp;via=pehlivanai&amp;related=pehlivanai"${YENI ? ' target="_blank" rel="noopener"' : ''}>${sinif === 'kisa' ? L('Paylaş', 'Share') : L('Bu ülkeyi X’te paylaş', 'Share this country on X')}</a>`
   function devletP(k) {
     const d = D[k], bitti = d.bit <= yil, y0 = d.evre[0][0], y = bitti ? d.bit - 1 : Math.max(yil, y0), bs = M.uyeAt(k, y), o = M.topla(bs, y), vardi = d.evre[0][0] === BAS, i = vardi ? M.olc(k, BAS) : M.topla(bs, BAS), degisti = vardi && M.uyeAt(k, BAS).join() !== bs.join(), kd = M.kader(k, y), sn = bitti ? d.bit - 1 : SON
     const dv = siralanan(y), kac = f => 1 + dv.filter(j => f(j) > f(k) + 1e-9).length, by = S.bayrak[k], baskent = (d.basY || []).filter(x => x[0] <= y).at(-1)?.[1] || d.bas, sayilir = dv.includes(k), karasiz = d.karasiz <= y
-    let h = geri(gorunum === 'biten' ? 'biten' : 'dunya', gorunum === 'biten' ? L('Yıkılan devletler', 'Countries that ended') : L('Dünya', 'World'))
+    let h = geri(gorunum === 'biten' ? 'biten' : 'dunya', gorunum === 'biten' ? L('Yıkılan devletler', 'Countries that ended') : L('Dünya', 'World')) + paylas(k, 'kisa')
     if (by && y >= d.kur) h += `<svg class="bayrak" viewBox="0 0 30 20" preserveAspectRatio="none" role="img" aria-label="${L('Hayalî bayrak', 'Imaginary flag')}"><path d="M0 0h30v20H0z" fill="${by[0]}"/>${by[1]}</svg>`
     h += `<h2 tabindex="-1">${kacis(d.ad)}</h2><p class="alt">${bitti ? `${d.kokYil}–${d.bit}` : k === 'ATA' ? L('Devlet değil. Hiçbir ülkenin toprağı sayılmıyor.', 'Not a country. It is nobody’s territory.') : d.bag ? L('Bağlı bölge.', 'Dependent territory.') : d.tar ? L('Kime ait olduğu bugün tartışmalı. Burada taraf tutmadım.', 'Its status is disputed today. I made no ruling here.') : (y0 > BAS || d.once && y >= d.kur ? L(`${de(d.kur)} ${{ tanima: 'tanındı', ayrilma: 'bağımsız oldu' }[d.olay?.t] || 'kuruldu'}`, `${{ tanima: 'Recognized', ayrilma: 'Independent' }[d.olay?.t] || 'Founded'} in ${d.kur}`) : KAD[kd]) + (baskent && !karasiz ? `. ${L('Başkent', 'Capital')}: ${kacis(baskent)}` : '')}</p>${omur(bs)}`
-    if (bitti) h += `<p class="son">${L(`${d.bit - d.kokYil} yıl yaşadı. Sebep: ${d.neden.toLocaleLowerCase('tr')}.`, `Lived for ${d.bit - d.kokYil} years. Cause: ${d.neden.toLowerCase()}.`)}</p><blockquote>${d.son}</blockquote><p>${d.bitOlay.m}</p>${inan(d.bit)}`
+    if (bitti) h += `<p class="son">${L(`${d.bit - d.kokYil} yıl yaşadı. Sebep: ${d.neden.toLocaleLowerCase('tr')}.`, `Lived for ${d.bit - d.kokYil} years. Cause: ${d.neden.toLowerCase()}.`)}</p><blockquote>${d.son}</blockquote><p>${d.bitOlay.m}</p>${inan(d.bit)}${paylas(k, 'uzun')}`
     else {
       if (G.not[k]) h += `<blockquote>${G.not[k]}</blockquote>${yil < SON ? `<p class="soluk">${L('Bu notu 2126’dan geriye bakarak yazdım.', 'I wrote this note looking back from 2126.')}</p>` : ''}`
+      h += paylas(k, 'uzun')
       const so = (d.olaylar || []).filter(x => x.y <= yil).at(-1) || d.karasiz <= yil && olay(d.karasiz); if (so) h += `<h3>${so.y}: ${so.ad}</h3><p>${so.m}</p>${inan(so.y)}`
       if (k !== 'ATA' && !karasiz) {
         const v = M.puan(bs, 'dogmak', y); h += `<h3>${L('Burada doğmak ister miydim?', 'Would I want to be born here?')}</h3><div class="dogum"><b>${sayi(v)}</b><span>${L('100 üzerinden puanım.', 'My score out of 100.')}${sayilir ? `<br>${L(`Nüfusu 300 bini aşan ${dv.length} ülke içinde ${kac(j => M.puan(M.uyeAt(j, y), 'dogmak', y))}. sırada.`, `No. ${kac(j => M.puan(M.uyeAt(j, y), 'dogmak', y))} of ${dv.length} countries with over 300,000 people.`)}` : ''}</span></div><ul class="puan">${ALT.map(al => { const a = M.puan(bs, al, y), b = M.puan(vardi ? M.uyeAt(k, BAS) : bs, al, BAS), yz = q => Math.min(100, q / EN[al] * 100); return `<li><div><span>${G.ek[al] || G.katman[al][0]}</span><b>${olcu(al, a)}</b></div><i><u style="width:${yz(a)}%;"></u>${y > BAS ? `<s style="left:${yz(b)}%" title="2026: ${olcu(al, b)}"></s>` : ''}</i></li>` }).join('')}</ul>${y > BAS ? `<p class="soluk">${L('Dik çizgi 2026’daki yeri.', 'The vertical line marks 2026.')}</p>` : ''}`
@@ -1161,7 +1171,7 @@ ${Object.keys(g).map(y => `<h3 class="grup"><b>${y}</b>${olay(+y).ad}</h3><ul cl
   const tkAc = a => { tk.hidden = !a; if (yapH !== 'kapali') yaprak(yapH) } // kısa ekranda panel kutu kadar uzar
   function takipSor(k) { bakilan.add(k); if (!tkGoster || bakilan.size < 3) return; tkGoster = false; tkAc(true); try { localStorage.setItem('takip', '1') } catch {} }
   tk.addEventListener('click', e => { if (e.target.closest('a,button')) tkAc(false) })
-  if (matchMedia('(hover:hover)').matches) for (const a of [$('#imza'), $('#yapan'), tk.querySelector('a')]) { a.target = '_blank'; a.rel = 'noopener' } // telefonda aynı sekme: uygulama içi tarayıcı yeni sekme açamayabilir
+  if (YENI) for (const a of [$('#imza'), $('#yapan'), tk.querySelector('a')]) { a.target = '_blank'; a.rel = 'noopener' } // telefonda aynı sekme: uygulama içi tarayıcı yeni sekme açamayabilir
   function secim(k, liste) {
     takipSor(k)
     gecAcilis(); const once = sec; sec = k; bugunYap(false); if (D[k].evre[0][0] > yil) yilYap(D[k].evre[0][0])
