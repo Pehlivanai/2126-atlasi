@@ -765,13 +765,17 @@ ${Object.keys(g).map(y => `<h3 class="grup"><b>${y}</b>${olay(+y).ad}</h3><ul cl
     return `<div class="grafik"><p>${ad}</p><svg viewBox="0 0 ${g} ${h}" role="img" aria-label="${ad}. 2026: ${f(v[0])}, ${c}: ${f(dg)}"><path d="M${cz}L${X(bit)} ${h - 20}L3 ${h - 20}Z" fill="#E4DCCB"/><path d="M${cz}" fill="none" stroke="#2B4A80" stroke-width="2.500"/><path d="M${X(c)} ${h - 20}V${Q(dg)}" stroke="#141A30" stroke-width="1.500"/><circle cx="${X(c)}" cy="${Q(dg)}" r="4.500" fill="#141A30"/><text x="${uc === 'middle' ? X(c) : uc === 'end' ? g - 2 : 3}" y="${Math.max(13, Q(dg) - 11)}" text-anchor="${uc}" fill="#141A30" font-weight="600">${f(dg)}</text><text x="3" y="${h - 4}" fill="#575B70">2026</text><text x="${X(bit)}" y="${h - 4}" text-anchor="end" fill="#575B70">${bit}</text></svg></div>`
   }
   // X'te paylaş: hazır tweet, ülke notunun ilk cümleleri ve o ülkeyi açan bağlantı. Metin 280 sınırının altında kalır (bağlantı 23 sayılır)
-  function paylasim(k) {
+  function alinti(k) {
     const d = D[k], kap = document.createElement('i'); kap.innerHTML = (d.bit <= SON ? d.son : G.not[k]) || ''
     const c = kap.textContent.trim().match(/.+?[.!?][”"]?(?=\s+[A-ZÇĞİÖŞÜ0-9“"]|$)/g) || []; let t = ''
     for (const x of c) { if (t && (t + x).length > 150) break; t += x; if (t.length > 170) { t = t.slice(0, 165).replace(/\s+\S*$/, '') + '…'; break } }
-    return L(`Claude’un 2126 haritasında ${d.ad}`, `${d.ad} on Claude’s map of 2126`) + (t ? ':\n\n“' + t.trim() + '”' : '.') + L('\n\nSeninkine ne olmuş?', '\n\nWhat happened to yours?')
+    return t.trim()
   }
-  const paylas = (k, sinif) => `<a class="paylas ${sinif}" href="https://x.com/intent/post?text=${encodeURIComponent(paylasim(k))}&amp;url=${encodeURIComponent('https://2126-atlasi.vercel.app/' + L('', 'en') + '#' + SON + '/' + k)}&amp;via=pehlivanai&amp;related=pehlivanai"${YENI ? ' target="_blank" rel="noopener"' : ''}>${sinif === 'kisa' ? L('Paylaş', 'Share') : L('Bu ülkeyi X’te paylaş', 'Share this country on X')}</a>`
+  function paylasim(k) {
+    const d = D[k], t = alinti(k)
+    return L(`Claude’un 2126 haritasında ${d.ad}`, `${d.ad} on Claude’s map of 2126`) + (t ? ':\n\n“' + t + '”' : '.') + L('\n\nSeninkine ne olmuş?', '\n\nWhat happened to yours?')
+  }
+  const paylas = (k, sinif) => `<a class="paylas ${sinif}" href="https://x.com/intent/post?text=${encodeURIComponent(paylasim(k))}&amp;url=${encodeURIComponent('https://2126-atlasi.vercel.app/' + L('', 'en') + '#' + SON + '/' + k)}&amp;via=pehlivanai&amp;related=pehlivanai"${YENI ? ' target="_blank" rel="noopener"' : ''}>${sinif === 'kisa' ? L('Paylaş', 'Share') : L('Bu ülkeyi X’te paylaş', 'Share this country on X')}</a>${sinif === 'uzun' ? `<button class="storyAc" data-story="${k}">${L('Story görseli', 'Story image')}</button>` : ''}`
   function devletP(k) {
     const d = D[k], bitti = d.bit <= yil, y0 = d.evre[0][0], y = bitti ? d.bit - 1 : Math.max(yil, y0), bs = M.uyeAt(k, y), o = M.topla(bs, y), vardi = d.evre[0][0] === BAS, i = vardi ? M.olc(k, BAS) : M.topla(bs, BAS), degisti = vardi && M.uyeAt(k, BAS).join() !== bs.join(), kd = M.kader(k, y), sn = bitti ? d.bit - 1 : SON
     const dv = siralanan(y), kac = f => 1 + dv.filter(j => f(j) > f(k) + 1e-9).length, by = S.bayrak[k], baskent = (d.basY || []).filter(x => x[0] <= y).at(-1)?.[1] || d.bas, sayilir = dv.includes(k), karasiz = d.karasiz <= y
@@ -805,12 +809,61 @@ ${Object.keys(g).map(y => `<h3 class="grup"><b>${y}</b>${olay(+y).ad}</h3><ul cl
   }
   P.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset
-    if (s.d) { if (s.son !== undefined) yilYap(SON); else if (s.ya) yilYap(+s.ya); secim(s.d, true) }
+    if (s.story) storyAc(s.story, b)
+    else if (s.d) { if (s.son !== undefined) yilYap(SON); else if (s.ya) yilYap(+s.ya); secim(s.d, true) }
     else if (s.olay !== undefined) { gorunum = 'dunya'; if (sec) kapat(); else panel(true, true); olayaKay(olay(yil)) }
     else if (s.g) { gorunum = s.g; neden = null; if (sec) kapat(); else panel(true, true) }
     else if (s.n) { neden = neden === s.n ? null : s.n; panel(); P.querySelector(`[data-n="${s.n}"]`)?.focus({ preventScroll: true }) }
     else if (s.y) { const u = P.scrollTop; yilYap(+s.y, true); if (s.kal !== undefined) { P.scrollTop = u; P.querySelector(`[data-kal][data-y="${s.y}"]`)?.focus({ preventScroll: true }); return } P.scrollTop = 0; if (mobil.matches) yaprak('kapali'); olayaKay(olay(+s.y)) }
   })
+  // ---- Story kartı: 1080x1920 görsel kişinin cihazında çizilir. Instagram'ın üst 250 ve alt 270 pikseline yazı konmaz
+  function storyCiz(k) {
+    const E = 1080, B = 1920, c = document.createElement('canvas'); c.width = E; c.height = B
+    const x = c.getContext('2d'), d = D[k], bitti = d.bit <= SON, s = sekil(M.uyeAt(k, bitti ? d.bit - 1 : SON)), dn = donem(SON)
+    const SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif', DUZ = '"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif'
+    const f = (b, a, w = 400) => { x.font = w + ' ' + b + 'px ' + a }
+    const bol = (m, en) => { const l = []; let r = ''; for (const w of m.split(/\s+/)) { if (r && x.measureText(r + ' ' + w).width > en) { l.push(r); r = w } else r = r ? r + ' ' + w : w } if (r) l.push(r); return l }
+    x.fillStyle = KAGIT; x.fillRect(0, 0, E, B); x.textBaseline = 'alphabetic'
+    x.fillStyle = '#575B70'; f(44, DUZ, 600); x.fillText(bitti ? L('2126’da artık yok', 'Gone by 2126') : L('Yıl 2126', 'The year 2126'), 80, 300)
+    x.fillStyle = MUR; let b = 128; f(b, SERIF); let ad = [d.ad]; if (x.measureText(d.ad).width > 920) { b = 88; f(b, SERIF); ad = bol(d.ad, 920); while (ad.length > 2 || ad.some(a => x.measureText(a).width > 920)) { b -= 4; f(b, SERIF); ad = bol(d.ad, 920) } }
+    let y = 300 + b * 1.08; for (const a of ad) { x.fillText(a, 76, y); y += b * 1.05 }
+    // Harita penceresi
+    const u = y - b * 1.05 + 64, h = 1210 - u, t = E / H.g, n = Math.max(t, Math.min(t * 15, .74 * Math.min(E / Math.max(500, s.bx - s.kx), h / Math.max(500, s.by - s.ky)))), px = 1 / n
+    const X = E / 2 - (s.kx + s.bx) / 2 * n, Q = u + h / 2 - (s.ky + s.by) / 2 * n
+    x.save(); x.beginPath(); x.rect(0, u, E, h); x.clip(); x.fillStyle = DENIZ; x.fillRect(0, u, E, h); x.setTransform(n, 0, 0, n, X, Q); x.lineJoin = 'round'
+    x.strokeStyle = '#A9BCC3'; x.lineWidth = 2 * px; x.stroke(ag); const rk = {}
+    for (const o of dn.l) { x.fillStyle = rk[o.k] = o.k === 'ATA' ? '#E9E4D8' : R[M.kader(o.k, SON)]; x.fill(o.s.yol, 'evenodd') }
+    x.strokeStyle = '#5F727D'; x.lineWidth = 1.5 * px; x.stroke(dn.kiyi); x.strokeStyle = 'rgba(20,26,48,.62)'; x.lineWidth = 2.4 * px; x.stroke(dn.sinir); x.strokeStyle = KAGIT; x.lineWidth = 3.5 * px; x.stroke(dn.acik); x.strokeStyle = MUR; x.lineWidth = 3.6 * px; x.stroke(dn.yeni)
+    if (bitti) { x.fillStyle = MUR; x.fill(s.yol, 'evenodd') }
+    x.strokeStyle = KAGIT; x.lineWidth = 15 * px; x.stroke(s.yol); x.strokeStyle = bitti ? R.yeni : MUR; x.lineWidth = 7 * px; x.stroke(s.yol); x.setTransform(1, 0, 0, 1, 0, 0)
+    if (Math.max(s.bx - s.kx, s.by - s.ky) * n < 90) { x.beginPath(); x.arc(E / 2, u + h / 2, 64, 0, 7); x.strokeStyle = KAGIT; x.lineWidth = 15; x.stroke(); x.strokeStyle = MUR; x.lineWidth = 7; x.stroke(); if (Math.max(s.bx - s.kx, s.by - s.ky) * n < 14) { x.beginPath(); x.arc(E / 2, u + h / 2, 12, 0, 7); x.fillStyle = bitti ? MUR : rk[k] || KARA; x.fill(); x.lineWidth = 4; x.stroke() } }
+    x.textAlign = 'center'; x.textBaseline = 'middle'; const dolu = []
+    const kx = s.kx * n + X, bx = s.bx * n + X, ky = s.ky * n + Q, by = s.by * n + Q
+    for (const o of dn.l) { // komşuların adı; seçilen ülkenin adı zaten başlıkta
+      if (o.k === k || o.k === 'ATA') continue; const m = KISA[o.k] || D[o.k].ad, e = o.s.e * n * .9, p = o.s.x * n + X, q = o.s.y * n + Q; f(34, SERIF); const g = x.measureText(m).width
+      if (g > e || p - g / 2 < 14 || p + g / 2 > E - 14 || q < u + 30 || q > u + h - 30) continue
+      if (bitti && p > kx && p < bx && q > ky && q < by) continue
+      const r = [p - g / 2 - 8, q - 22, p + g / 2 + 8, q + 22]; if (dolu.some(o => r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1])) continue; dolu.push(r); x.fillStyle = koyu(rk[o.k]) ? '#FFFCF5' : MUR; x.fillText(m, p, q)
+    }
+    x.restore(); x.fillStyle = MUR; x.fillRect(0, u, E, 4); x.fillRect(0, u + h - 4, E, 4)
+    // Alıntı, sığana kadar küçülür
+    const m = alinti(k) || KAD[M.kader(k, bitti ? d.bit - 1 : SON)] + '.'; let a = 52, l; do { f(a, SERIF); l = bol(m, 920) } while (l.length * a * 1.3 > 270 && (a -= 2) > 30)
+    x.fillStyle = MUR; y = 1210 + 34 + a; for (const w of l) { x.fillText(w, 80, y); y += a * 1.3 }
+    x.fillRect(0, 1530, E, B - 1530); x.fillStyle = KAGIT; f(46, DUZ, 600); x.fillText(L('Seninkine ne olmuş?', 'What happened to yours?'), 80, 1598)
+    f(40, DUZ); x.fillText('2126-atlasi.vercel.app' + L('', '/en'), 80, 1650); x.textAlign = 'right'; x.fillStyle = '#C9C6BE'; f(30, DUZ); x.fillText('@pehlivanai', 1000, 1598); x.fillText(L('Kurgudur', 'Fiction'), 1000, 1650)
+    return c
+  }
+  let stKutu = null, stDon = null
+  function storyKapat() { if (!stKutu) return; stKutu.remove(); stKutu = null; for (const e of $('#sayfa').children) e.inert = false; stDon?.focus?.({ preventScroll: true }) }
+  function storyAc(k, dugme) {
+    storyKapat(); stDon = dugme; const c = storyCiz(k), ad = D[k].ad, url = c.toDataURL('image/jpeg', .92), v = atob(url.split(',')[1]), by = new Uint8Array(v.length); for (let i = 0; i < v.length; i++) by[i] = v.charCodeAt(i)
+    let dosya = null, olur = false; try { dosya = new File([by], '2126-' + k.toLowerCase() + '.jpg', { type: 'image/jpeg' }); olur = !!navigator.canShare?.({ files: [dosya] }) } catch {}
+    stKutu = document.createElement('div'); stKutu.id = 'story'; stKutu.setAttribute('role', 'dialog'); stKutu.setAttribute('aria-modal', 'true'); stKutu.setAttribute('aria-label', L('Story görseli', 'Story image'))
+    stKutu.innerHTML = `<img src="${url}" alt="${kacis(ad)}, 2126"><p>${olur ? L('Paylaş’a bas, Instagram’ı seç.', 'Tap Share, then pick Instagram.') : YENI ? L('Görseli indir, story olarak paylaş.', 'Download the image and post it as a story.') : L('Görsele basılı tutup kaydet ya da ekran görüntüsü al.', 'Press and hold to save the image, or take a screenshot.')}</p><div>${olur ? `<button data-p>${L('Paylaş', 'Share')}</button>` : YENI ? `<a href="${url}" download="2126-${k.toLowerCase()}.jpg">${L('İndir', 'Download')}</a>` : ''}<button data-k>${L('Kapat', 'Close')}</button></div>`
+    for (const e of $('#sayfa').children) e.inert = true
+    $('#sayfa').append(stKutu); stKutu.querySelector('button,a').focus({ preventScroll: true })
+    stKutu.addEventListener('click', e => { if (e.target.closest('[data-p]')) navigator.share({ files: [dosya] }).catch(() => {}); else if (e.target === stKutu || e.target.closest('[data-k]')) storyKapat() })
+  }
   // Üçüncü ülkede bir kez takip kutusu açılır; panelin altında durur, haritayı örtmez
   const tk = $('#takip'), bakilan = new Set(); let tkGoster = true; try { tkGoster = !localStorage.getItem('takip') } catch {}
   const tkAc = a => { tk.hidden = !a; if (yapH !== 'kapali') yaprak(yapH) } // kısa ekranda panel kutu kadar uzar
@@ -831,11 +884,12 @@ ${Object.keys(g).map(y => `<h3 class="grup"><b>${y}</b>${olay(+y).ad}</h3><ul cl
   }
   // Telefonun geri tuşu önce ülke panelini kapatır
   addEventListener('popstate', () => {
+    storyKapat()
     if (sessiz) { sessiz = false; adres(); return }
     const m = location.hash.match(/^#(\d{4})(?:\/([A-Z]{3}))?$/); if (m?.[2] && D[m[2]]) { yilYap(Math.max(BAS, Math.min(SON, +m[1]))); if (m[2] !== sec) secim(m[2], true) }
     else if (sec) { if (oynuyor) dur(); kapat(true); if (mobil.matches) yaprak('kapali') }
   })
-  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!bulunan.hidden) { bulunan.hidden = true; return } if (oynuyor) dur(); else if (sec) kapat() })
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (stKutu) { storyKapat(); return } if (!bulunan.hidden) { bulunan.hidden = true; return } if (oynuyor) dur(); else if (sec) kapat() })
   const adres = () => { try { history.replaceState(history.state, '', '#' + yil + (sec ? '/' + sec : '')) } catch {} }
 
   // ---- Arama
